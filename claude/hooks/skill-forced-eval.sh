@@ -1,8 +1,11 @@
 #!/bin/bash
 
-# UserPromptSubmit hook - Skill 강제 평가
-# 목적: Claude가 각(20% → 84% 발동률 skill을 명시적으로 평가하고 활성화하도록 강제
-# 출처: Scott Spence의 연구  향상)
+# UserPromptSubmit hook — 스킬 강제 평가
+#
+# 목적: 만들어둔 스킬을 Claude가 "쓸 생각조차 안 하는" 문제를 없앤다.
+#       매 프롬프트마다 "쓸 스킬을 먼저 평가하고 활성화하라"를 주입해 발동률을 크게 끌어올린다.
+# 비용: 매 턴 수십 토큰 + 응답 서두가 조금 길어짐. 스킬이 5개 미만이면 굳이 안 켜도 된다.
+# 끄기: settings.json 의 UserPromptSubmit 목록에서 이 줄을 빼면 된다.
 
 cat <<'EOF'
 INSTRUCTION: MANDATORY SKILL ACTIVATION SEQUENCE

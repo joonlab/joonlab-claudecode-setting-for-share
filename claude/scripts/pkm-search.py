@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# [참고 구현] 개인 지식베이스 하이브리드 검색(SQLite FTS5 렉시컬 + 임베딩 시맨틱) 예시.
+# 그대로 쓰기보다 '이렇게 만들 수 있다'는 구조 참고용입니다. 경로를 본인 노트 폴더로 바꾸세요.
 """PKM 하이브리드 검색 (AKM C3 개선, 2026-07-19)
 
 렉시컬(SQLite FTS5 trigram·BM25) + 시맨틱(gemini-embedding-001·768d) 검색을 RRF로 융합해

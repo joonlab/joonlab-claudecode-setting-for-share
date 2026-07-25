@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# [참고 구현] 개인 지식베이스(마크다운 노트 모음)의 무결성 점검 예시.
+# 미등재 문서·끊어진 링크·명명 규칙 위반을 찾는다. 아래 경로를 본인 노트 폴더로 바꿔 쓰세요.
 """PKM 무결성 점검 (AKM C1·C2·C5, 2026-07-18 / frontmatter 강제 2026-07-19)
 - llms.txt 미등재 파일 / 등재됐지만 없는 파일(dangling) / 폴더별 명명규칙 위반 탐지
 - frontmatter 강제: 전 문서 created/updated(YYYY-MM-DD) 필수, 2026-07-19 이후 신규 문서는 source도 필수

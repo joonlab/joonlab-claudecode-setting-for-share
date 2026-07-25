@@ -4,14 +4,8 @@
 # stdin에서 JSON 읽기
 INPUT=$(cat)
 
-# 디버그: 입력 JSON 저장
-echo "$INPUT" > /tmp/stop-hook-debug.json
-
 # session_id 추출
 SESSION_ID=$(echo "$INPUT" | jq -r '.session_id // ""')
-
-# 디버그: session_id 로그
-echo "SESSION_ID: $SESSION_ID" >> /tmp/stop-hook-debug.log
 
 # 현재 작업 디렉토리 (프로젝트명)
 PROJECT_DIR=$(pwd)
@@ -31,9 +25,6 @@ if [ -n "$SESSION_ID" ]; then
 fi
 # 3. 둘 다 없으면 프로젝트명
 [ -z "$SESSION_TITLE" ] && SESSION_TITLE="$PROJECT_NAME"
-
-# 디버그: 최종 타이틀 로그
-echo "SESSION_TITLE: $SESSION_TITLE" >> /tmp/stop-hook-debug.log
 
 # 알림 표시 + 소리
 osascript -e "display notification \"${PROJECT_DIR}\" with title \"✅ 답변 완료\" subtitle \"${SESSION_TITLE}\" sound name \"Glass\"" &>/dev/null &
