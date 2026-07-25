@@ -82,6 +82,9 @@ if [[ "$LEVEL" -ge 2 ]]; then
   for f in stop-notify.sh convert-transcript.py; do copy_file "$REPO/claude/hooks/$f" "$DEST/hooks/$f"; done
   for f in smart-handoff.md smart-handoff-parallel.md; do copy_file "$REPO/claude/commands/$f" "$DEST/commands/$f"; done
   copy_file "$REPO/claude/prompts.md" "$DEST/prompts.md"
+  if [[ -d "$DEST/skills/claude-history-viewer" ]]; then say "  = 이미 있음 claude-history-viewer"
+  else say "  + 스킬 claude-history-viewer (과거 세션 검색·재개)"; run "cp -R '$REPO/claude/skills/claude-history-viewer' '$DEST/skills/'"; fi
+  say "  ※ 뷰어를 실제로 띄우려면: pip install fastapi uvicorn pydantic → SKILL.md 의 Setup 참고"
   mkdir -p "$DEST/memory" 2>/dev/null || true
   copy_file "$REPO/claude/memory/README.md" "$DEST/memory/README.md"
   if [[ ! -e "$DEST/CLAUDE.md" ]]; then
