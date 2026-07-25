@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""지시 계층 감사 (AKM P1 개선, 2026-07-19)
+"""지시 계층 감사 (P1 개선, 2026-07-19)
 - 어댑터 드리프트: GEMINI.md/AGENTS.md의 '최종 동기화' 날짜 vs CLAUDE.md 수정일
 - 중복 자산: ~/.claude/commands 내 SHA-256 동일 파일, 커맨드↔스킬 이름 충돌
 - /weekly-review에서 호출된다. 문제 있으면 exit 1.

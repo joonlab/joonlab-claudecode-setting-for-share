@@ -147,7 +147,7 @@ After successful deployment, report the following to the user:
 완료되었습니다!
 
 - 로컬 파일: ~/Downloads/<project-name>/index.html
-- GitHub Pages: https://joonlab.github.io/pdf-slide-viewer/<project-name>/
+- GitHub Pages: https://<본인계정>.github.io/pdf-slide-viewer/<project-name>/
 
 GitHub Pages 배포는 1-2분 후 반영됩니다. 잠시 후 위 URL에서 확인해주세요.
 ```
@@ -181,7 +181,7 @@ When entering presentation mode (via F key, FAB button, or fullscreen button in 
 ## GitHub Pages Repository
 
 - **Repository**: https://github.com/joonlab/pdf-slide-viewer
-- **GitHub Pages URL**: https://joonlab.github.io/pdf-slide-viewer/
+- **GitHub Pages URL**: https://<본인계정>.github.io/pdf-slide-viewer/
 - **Main Page**: Neobrutalism-styled card grid listing all slides
 
 ## Dependencies
