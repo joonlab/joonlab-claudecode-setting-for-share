@@ -1,0 +1,23 @@
+# --- 비밀·인증 (절대 커밋 금지) ---
+.env
+.env.*
+*.key
+*.pem
+**/token.json
+**/credentials.json
+.mcp.json          # 실제 MCP 설정에는 경로·키가 들어갈 수 있으니 커밋 제외 (.mcp.json.example 만 커밋)
+
+# --- OS / 에디터 ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# --- 언어 런타임 ---
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- 주의: logs/ 는 커밋합니다 ('로그 없는 호출 = 안 한 것'). 무시하지 마세요. ---

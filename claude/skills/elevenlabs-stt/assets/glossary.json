@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "updated": "",
+  "note": "STT 후처리 교정용 용어집 — 여기에 '내' 고유명사를 채워 넣으세요. safe_replace=true는 결정적(무조건) 치환 (오탐 위험이 없는 명백한 오인식만). safe_replace=false는 교정 서브에이전트에게 주는 맥락 힌트로만 씁니다. 교정 중 반복 확인되는 매핑은 `postprocess.py glossary-add`로 여기에 누적됩니다. 아래 두 항목은 형식 예시이니 지우고 본인 것으로 채우세요.",
+  "entries": [
+    {
+      "canonical": "우리회사이름",
+      "variants": ["비슷하게 들리는 오인식1", "오인식2"],
+      "domain": "회사/브랜드",
+      "safe_replace": true,
+      "note": "형식 예시. STT가 자주 틀리는 자사명·기관명을 여기에."
+    },
+    {
+      "canonical": "임베딩",
+      "variants": ["임 베딩", "임베팅"],
+      "domain": "기술용어",
+      "safe_replace": true,
+      "note": "STT가 자주 분절하는 기술 용어의 예."
+    }
+  ]
+}

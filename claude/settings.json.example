@@ -1,0 +1,76 @@
+{
+  "cleanupPeriodDays": 99999,
+  "permissions": {
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(/bin/rm:*)",
+      "Bash(command rm:*)",
+      "Bash(sudo rm:*)",
+      "Bash(sudo shutdown:*)",
+      "Bash(sudo reboot:*)",
+      "Bash(mkfs:*)",
+      "Bash(dd if=:*)",
+      "Bash(chmod -R 777:*)",
+      "Bash(git push --force:*)",
+      "Bash(git reset --hard:*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*credentials*.json)",
+      "Read(**/token.json)",
+      "Read(**/id_rsa)",
+      "Read(**/.aws/**)",
+      "Read(**/.ssh/**)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(npm publish:*)",
+      "Bash(gh repo create:*)"
+    ],
+    "allow": [],
+    "defaultMode": "default"
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/skill-forced-eval.sh" },
+          { "type": "command", "command": "~/.claude/hooks/agent-teams-reminder.sh" },
+          { "type": "command", "command": "python3 ~/.claude/hooks/check-unpaired-surrogates.py --userpromptsubmit" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/validate-askuserquestion.sh" }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/precompact-backup.sh" }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/weekly-review-reminder.sh" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/stop-notify.sh" }
+        ]
+      }
+    ]
+  }
+}

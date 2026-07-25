@@ -1,0 +1,186 @@
+# joonlab-claudecode-setting-for-share
+
+> **1년 넘게 매일 쓰면서 쌓인 Claude Code 하네스 설정 한 벌.**
+> 개인적인 것 · 민감한 것 · 특정 프로젝트에만 쓰는 것만 빼고 대부분 그대로 공개합니다.
+
+Claude Code를 "질문하면 답해주는 챗봇"으로 쓰다가, **"내 규칙 안에서 알아서 일하는 시스템"** 으로 넘어가려는 분들을 위한 설정 모음입니다.
+훅(Hook) 9개 · 커맨드 5개 · 서브에이전트 6개 · 유틸 스크립트 7개 · 범용 스킬 **56개**가 들어 있습니다.
+
+---
+
+## 0. 먼저 — 하네스가 뭔가요
+
+```
+에이전트 = 모델 + 하네스
+```
+
+모델(Claude)은 이미 똑똑합니다. 그런데 똑똑한 사람을 새로 뽑아놓고 **아무 안내도, 규칙도, 결재선도 없이** 일을 시키면 어떻게 될까요? 매번 다르게 일하고, 물어봐야 할 걸 혼자 판단하고, 사고를 쳐도 아무도 못 막습니다.
+
+**하네스는 그 안내·규칙·결재선입니다.** 마구(馬具)라는 뜻 그대로, 힘을 없애는 게 아니라 **힘이 원하는 방향으로 나가게** 하는 장치예요.
+
+이 레포는 하네스를 6개 축으로 나눠 관리합니다.
+
+| 축 | 뭘 정하는가 | 이 레포에서 |
+|---|---|---|
+| ① **구조** | 에이전트를 몇 개, 어떻게 배치할지 | `claude/agents/`, `examples/` |
+| ② **맥락** | AI가 뭘 알고 시작하는지 | `CLAUDE.md.template`, 메모리, 스킬 |
+| ③ **계획** | "해줘" 대신 단계를 나누는 법 | `/goal-prompt-builder`, `docs/` |
+| ④ **실행** | 어떤 도구(MCP·스킬)로 실제 일하는지 | `claude/skills/` 56개 |
+| ⑤ **검증** | 만든 AI 말고 **다른 눈**으로 확인 | `agent-council`, 훅, `secret-scan.sh` |
+| ⑥ **개선** | 로그를 쌓아 시스템이 스스로 나아짐 | `/weekly-review`, `instruction-audit.py` |
+
+> **한 줄 원칙**: 만들어놓기만 하면 **레벨 2**, 시스템이 규칙을 **강제하면 레벨 3**, 시스템이 **스스로를 고치면 레벨 4**.
+> 문서에 "하지 마"라고 적는 것과, 훅이 실제로 막는 것은 완전히 다른 단계입니다.
+
+---
+
+## 1. 설치 — 한 문장이면 끝
+
+이 레포는 **직접 손으로 설치하지 않는 걸 권장합니다.** Claude에게 시키세요.
+
+```bash
+git clone https://github.com/joonlab/joonlab-claudecode-setting-for-share.git
+cd joonlab-claudecode-setting-for-share
+claude
+```
+
+그리고 Claude에게 **이 한 문장**:
+
+```
+SETUP_클로드에게.md 를 읽고, 내 환경에 맞게 단계적으로 설치해줘.
+전부 한 번에 넣지 말고 레벨을 구분해서, 각 단계마다 AskUserQuestion으로 나에게 물어보고 진행해.
+```
+
+Claude가 알아서 ① 현재 `~/.claude` 상태를 진단하고 ② 충돌을 피해 백업하고 ③ 레벨별로 무엇이 켜지는지 설명하고 ④ 하나씩 승인받아 설치합니다.
+
+> 스크립트로 한 번에 넣고 싶다면 `./install.sh --level 1` (기존 파일은 자동 백업).
+> 하지만 **처음이라면 위 한 문장을 강력히 권합니다.** 남의 설정을 통째로 복사하면 관리가 안 됩니다.
+
+---
+
+## 2. 레벨별 도입 순서 (★ 이게 이 레포의 핵심)
+
+**한 번에 다 넣지 마세요.** 저도 1년에 걸쳐 하나씩 쌓았습니다. 아래 순서대로 가면 각 단계에서 "무엇이 좋아졌는지"가 체감됩니다.
+
+### 🟢 레벨 1 — 사고 방지 (오늘 당장, 10분)
+
+> "AI가 사고 치는 걸 먼저 막는다. 생산성은 그 다음."
+
+| 넣을 것 | 켜지면 이렇게 됩니다 |
+|---|---|
+| `settings.json.example`의 `permissions.deny` | `rm`·`sudo rm` 같은 파괴 명령이 **거부**됨 |
+| `hooks/precompact-backup.sh` | 컨텍스트가 압축되기 직전 대화 전문이 **Markdown으로 자동 백업**. 날려먹고 후회하는 일이 사라짐 |
+| `scripts/secret-scan.sh` | 공개 배포·커밋 전에 **API 키·이메일·전화번호**가 섞였는지 검사. `--public <폴더>`로 배포 직전 게이트 |
+
+### 🔵 레벨 2 — 맥락 관리 (첫 주)
+
+> "AI가 매번 처음부터 시작하지 않게 한다."
+
+| 넣을 것 | 켜지면 이렇게 됩니다 |
+|---|---|
+| `CLAUDE.md.template` | 프로젝트마다 "여긴 뭐 하는 곳이고, 뭘 하면 안 되고, 어떻게 보고해라"가 고정됨 |
+| `commands/smart-handoff.md` | 긴 세션을 **작업 블록 단위로 압축**해 넘김. compact 때 맥락이 통째로 증발하는 걸 막음 |
+| `commands/smart-handoff-parallel.md` | 위의 병렬판 — 블록별로 서브에이전트가 동시에 압축하고, **merge verifier가 손실을 먼저 검출** |
+| `hooks/stop-notify.sh` | 긴 작업이 끝나면 알림. 화면 붙잡고 기다릴 필요 없음 |
+
+### 🟡 레벨 3 — 강제와 병렬 (익숙해진 뒤)
+
+> "지키는 것보다 어기는 게 어렵게 만든다."
+
+| 넣을 것 | 켜지면 이렇게 됩니다 |
+|---|---|
+| `hooks/skill-forced-eval.sh` | 매 프롬프트마다 **"어떤 스킬을 쓸지 먼저 평가하고 활성화하라"** 를 강제. 스킬을 만들어놓고 안 쓰는 문제가 사라짐 |
+| `hooks/validate-askuserquestion.sh` | AI가 되묻는 도구를 잘못 호출하면 **차단하고 올바른 형식을 알려줌** |
+| `hooks/agent-teams-reminder.sh` | "병렬로 해줘"라고 하면 팀 기반 병렬 패턴을 쓰도록 상기 |
+| `commands/agents.md`, `commands/pipeline.md` | 여러 에이전트를 팀으로 굴리는 표준 절차 |
+| `agents/*.md` | 특정 작업 전용 서브에이전트 6종 (번역·포맷·추출 등) |
+
+### 🟣 레벨 4 — 자가 개선 (한 달 뒤)
+
+> "시스템이 시스템을 고친다."
+
+| 넣을 것 | 켜지면 이렇게 됩니다 |
+|---|---|
+| `commands/weekly-review.md` | 주 1회 지난 작업을 집계해 **"3번 반복한 건 스킬로, 3번 실수한 건 규칙으로"** 를 판단 |
+| `scripts/instruction-audit.py` | 쌓인 지시문(CLAUDE.md·메모리·스킬)의 **중복·충돌**을 감사 |
+| `scripts/skill-usage-stats.py` | 어떤 스킬이 실제로 쓰이는지 통계 → 안 쓰는 건 정리 |
+| `scripts/memory-guard.sh` | 서브에이전트를 과하게 띄웠을 때 메모리 폭주를 감시 (macOS) |
+
+---
+
+## 3. 뭐가 들어있나
+
+```
+claude/
+├── CLAUDE.md.template     프로젝트 규칙 템플릿 (빈칸 채우기식)
+├── settings.json.example  권한·훅 배선 예시
+├── hooks/       (9)  훅 — 규칙을 "강제"로 바꾸는 장치
+├── commands/    (5)  슬래시 커맨드 — /smart-handoff, /agents, /pipeline, /weekly-review
+├── agents/      (6)  서브에이전트 — 번역·포맷·HTML추출·주소변환 등
+├── scripts/     (7)  유틸 — secret-scan, instruction-audit, skill-usage-stats 등
+└── skills/     (56)  범용 스킬 (아래)
+
+examples/
+└── founder-os-harness-kit/   프로젝트 1개짜리 최소 하네스 완제품 (그대로 복사해 쓰는 용)
+
+docs/            개념 설명 — 하네스가 뭔지부터 훅 만드는 법까지
+```
+
+### 스킬 56개 (분류)
+
+| 분류 | 스킬 |
+|---|---|
+| **오케스트레이션** | `agent-council` `framework-selection` `deep-agents-core/memory/orchestration` `goal-prompt-builder` |
+| **하네스 제작** | `hook-creator` `subagent-creator` `slash-command-creator` |
+| **브라우저·리서치** | `browser-automation` `cmux-browser` `aside-browser` `playwright-cli` `web-to-markdown` |
+| **문서** | `markdown-formatter` `obsidian-markdown` `obsidian-bases` `json-canvas` `notion-to-obsidian` `medium-ko-guide` `hwpx`(한글) `pdf-resizer` `pdf-slide-viewer` |
+| **미디어·멀티모달** | `gemini-video-analysis` `gemini-agentic-vision` `nano-banana-pro` `openai-gpt-image-2` `elevenlabs-stt` `whisper-subtitle` `srt-ko-translator` `youtube-download` `deepseek-ocr` |
+| **개발·배포** | `git-manager` `git-worktree` `claude-github-actions` `viteplus` `netlify-deploy` `slidev-master` |
+| **타 모델 연동** | `codex-with-claudecode` `gemini-with-claudecode` |
+| **LangChain 계열** | `langchain-*`(4) `langgraph-*`(3) `langsmith-*`(3) |
+| **macOS·기타** | `macos-file-tags` `macos-notification-clearer` `lobe-icons` `raycast-extension-creator` `raycast-script-command` `korean-address-romanizer` |
+
+---
+
+## 4. 안 들어있는 것 (그리고 왜)
+
+정직하게 밝힙니다. 제 실제 환경에는 스킬이 200개 넘게 있지만, 여기엔 56개만 넣었습니다.
+
+| 뺀 것 | 이유 |
+|---|---|
+| Gmail·Google Workspace·Drive·Calendar 스킬 40여 종 | **개인 OAuth 토큰과 전용 CLI에 묶여** 있어 남의 환경에서 안 돕니다 |
+| 카카오톡·타임트리·패들릿·KRX 등 자체 리버스 엔지니어링 도구 | **개인 계정 인증**이 전제. 공개하면 오작동·오남용 위험 |
+| PKM(개인 지식관리)·히스토리 뷰어·집 맥 원격제어 | **제 폴더 구조에 종속**. 개념은 `docs/`에 설명만 남겨뒀습니다 |
+| 고객사 전용 템플릿, 개인 글쓰기 하네스 | 계약·프라이버시 |
+| 개인 용어집·평가 픽스처 | 실명이 들어 있어 **범용 템플릿으로 교체**했습니다 |
+| 업무 페르소나 10종, Orca 오케스트레이션 스킬 | 제가 만든 게 아닌 **제3자 플러그인 제공물**이고, 제외한 `gws` CLI에 의존해 여기선 동작하지 않습니다 |
+
+> `scripts/pkm-lint.py`, `scripts/pkm-search.py`는 개인 지식베이스용이지만 **구조를 참고하시라고 남겨뒀습니다.** 경로만 본인 것으로 바꾸면 동작합니다.
+
+---
+
+## 5. 쓰기 전에 꼭 읽어주세요
+
+> [!warning] 남의 설정을 통째로 복사하면 관리가 안 됩니다
+> 제 폴더가 복잡해 보이는 건 **결과**지 시작점이 아닙니다. "이건 3번 했으니 스킬로 빼자", "이건 3번 실수했으니 규칙으로 박자"를 1년간 쌓은 겁니다.
+> **레벨 1부터 하나씩**, 각 단계에서 뭐가 좋아졌는지 체감하면서 올라가세요. 안 쓰는 설정은 있는 것보다 없는 게 낫습니다.
+
+- **훅은 실제로 명령을 차단합니다.** 무슨 일을 하는지 모르는 훅은 켜지 마세요. 전부 평문 셸/파이썬이니 열어서 읽어보실 수 있습니다.
+- **API 키가 필요한 스킬이 있습니다** (`GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, `OPENAI_API_KEY` 등). 전부 **환경변수로만** 읽습니다. 이 레포엔 키가 없습니다.
+- **macOS 기준**으로 만들어졌습니다. Linux는 대부분 동작하고, Windows는 훅 일부가 안 됩니다.
+- 공개 저장소에 올리기 전엔 `scripts/secret-scan.sh --public <폴더>`를 한 번 돌리세요. 이 레포도 그렇게 검사하고 올렸습니다.
+
+---
+
+## 6. 기여 · 문의
+
+이슈·PR 환영합니다. 특히 **"이 훅이 내 환경에선 이렇게 깨졌다"** 같은 제보가 제일 도움이 됩니다.
+
+- 만든 사람: **박준 (JoonLab)** — AI 강사/컨설턴트
+- 라이선스: MIT (`LICENSE`)
+- 이 설정 중 일부는 여러 오픈소스 하네스에서 배우고 제 방식으로 다시 만든 것입니다.
+  참고한 것들: [oh-my-claudecode](https://github.com/yeachan-heo/oh-my-claudecode), [ouroboros](https://github.com/Q00/ouroboros), [lazycodex](https://github.com/code-yeongyu/lazycodex)
+
+---
+
+*"AI에게 일을 맡기는 게 아니라, AI가 일할 수 있는 환경을 만드는 것."*

@@ -1,0 +1,163 @@
+# ============================================================
+# Template A: Schedule / Manual Trigger Workflow
+# ============================================================
+# Replace {{PLACEHOLDERS}} with actual values before use.
+#
+# Required GitHub Secrets:
+#   - CLAUDE_CODE_OAUTH_TOKEN: Claude Code OAuth token
+#   - (Optional) Additional secrets as needed by the prompt
+# ============================================================
+
+name: "{{WORKFLOW_NAME}}"
+
+on:
+  schedule:
+    - cron: "{{CRON_SCHEDULE}}"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  "{{JOB_NAME}}":
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ── Chrome Setup (include when using chrome-devtools MCP) ──
+      - name: Setup Chrome
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "Chrome already installed: $(google-chrome --version)"
+          else
+            wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
+            sudo sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list'
+            sudo apt-get update
+            sudo apt-get install -y google-chrome-stable
+          fi
+
+      # ── MCP Config ──
+      - name: Create MCP Config
+        run: |
+          cat > /tmp/mcp-config.json << 'EOF'
+          {
+            "mcpServers": {
+              "sequential-thinking": {
+                "command": "npx",
+                "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+              },
+              "fetch": {
+                "command": "npx",
+                "args": ["-y", "@anthropics/mcp-server-fetch"]
+              },
+              "chrome-devtools": {
+                "command": "npx",
+                "args": ["-y", "chrome-devtools-mcp@latest", "--headless"]
+              }
+            }
+          }
+          EOF
+
+      # ── Run Claude Code ──
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: |
+            --mcp-config /tmp/mcp-config.json
+            --dangerously-skip-permissions
+          prompt: |
+            {{PROMPT}}
+
+
+# ============================================================
+# Template B: @claude Mention-Triggered Workflow (Issue Comment)
+# ============================================================
+# This workflow triggers when someone comments "@claude" on an
+# issue or pull request. Useful for on-demand tasks.
+#
+# Save as a SEPARATE file: .github/workflows/claude-mention.yml
+# ============================================================
+---
+name: "Claude Code - Mention Trigger"
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  claude-mention:
+    if: |
+      contains(github.event.comment.body, '@claude') &&
+      (github.event.issue.pull_request || github.event.issue)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Chrome
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "Chrome already installed: $(google-chrome --version)"
+          else
+            wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
+            sudo sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list'
+            sudo apt-get update
+            sudo apt-get install -y google-chrome-stable
+          fi
+
+      - name: Create MCP Config
+        run: |
+          cat > /tmp/mcp-config.json << 'EOF'
+          {
+            "mcpServers": {
+              "sequential-thinking": {
+                "command": "npx",
+                "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+              },
+              "fetch": {
+                "command": "npx",
+                "args": ["-y", "@anthropics/mcp-server-fetch"]
+              },
+              "chrome-devtools": {
+                "command": "npx",
+                "args": ["-y", "chrome-devtools-mcp@latest", "--headless"]
+              }
+            }
+          }
+          EOF
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: |
+            --mcp-config /tmp/mcp-config.json
+            --dangerously-skip-permissions
+          prompt: |
+            The user commented on this issue/PR. Read the comment and fulfill the request.
+
+            Comment: ${{ github.event.comment.body }}
+
+            Repository context: ${{ github.repository }}
+            Issue/PR number: #${{ github.event.issue.number }}
+            Issue/PR title: ${{ github.event.issue.title }}

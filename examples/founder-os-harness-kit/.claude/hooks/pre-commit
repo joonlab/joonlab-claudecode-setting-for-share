@@ -1,0 +1,51 @@
+#!/bin/sh
+# pre-commit — Founder OS 하네스 커밋 게이트 (레벨 3 강제)
+#
+# CLAUDE.md §7 금지사항을 '문서'가 아니라 '시스템'으로 강제한다.
+# 빈 에이전트 / mermaid 누락 / 로그 누락이면 commit 을 실제로 막는다.
+#
+# 설치: 이 파일을 프로젝트의 .git/hooks/pre-commit 로 복사하고 실행권한을 준다.
+#   (설치 프롬프트 'SETUP_클로드에게.md' 가 자동으로 해줍니다)
+#   수동:  cp .claude/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+#
+# 순수 POSIX sh + grep/find 로만 작성 → macOS·Linux·Windows(Git Bash) 어디서나 동작. 파이썬 불필요.
+
+fail=0
+
+# 1) agents/<역할>/AGENT.md 가 최소 1개는 있어야 한다.
+count=$(find agents -maxdepth 2 -name 'AGENT.md' 2>/dev/null | wc -l | tr -d ' ')
+if [ "$count" = "0" ]; then
+  echo "⛔ [pre-commit] agents/<역할>/AGENT.md 가 하나도 없습니다. 에이전트 명부부터 만드세요."
+  fail=1
+fi
+
+# 2) mermaid 구조도 블록이 없는 AGENT.md (4단계 미완) — grep -L 로 '매치 없는 파일'만 뽑는다.
+missing=$(find agents -maxdepth 2 -name 'AGENT.md' 2>/dev/null -exec grep -L 'mermaid' {} +)
+if [ -n "$missing" ]; then
+  echo "⛔ [pre-commit] 아래 AGENT.md 에 mermaid 구조도 블록이 없습니다 (4단계 미완):"
+  echo "$missing" | sed 's/^/     - /'
+  fail=1
+fi
+
+# 2-b) 빈칸(_______)이 남은 파일은 경고만 (이번 커밋은 허용).
+placeholders=$(find agents -maxdepth 2 -name 'AGENT.md' 2>/dev/null -exec grep -l '_______' {} +)
+if [ -n "$placeholders" ]; then
+  echo "⚠️  [pre-commit] 아래 파일에 빈칸(_______)이 남아 있습니다 — 내 사업 맥락으로 채우세요. (허용)"
+  echo "$placeholders" | sed 's/^/     - /'
+fi
+
+# 3) logs/ 에 비어있지 않은 .log 파일이 최소 1개 있어야 한다. (README.md 는 제외)
+logcount=$(find logs -type f -name '*.log' ! -empty 2>/dev/null | wc -l | tr -d ' ')
+if [ "$logcount" = "0" ]; then
+  echo "⛔ [pre-commit] logs/ 에 기록된 .log 가 없습니다 — '로그 없는 호출 = 안 한 것'. (CLAUDE.md §5)"
+  fail=1
+fi
+
+if [ "$fail" != "0" ]; then
+  echo ""
+  echo "커밋이 차단되었습니다. 위 ⛔ 항목을 해결한 뒤 다시 commit 하세요."
+  echo "(이 차단은 .git/hooks/pre-commit 이 만든 '레벨 3' 강제입니다 — 문서는 레벨 2.)"
+  exit 1
+fi
+
+exit 0
