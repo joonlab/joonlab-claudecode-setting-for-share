@@ -25,6 +25,16 @@ JSON은 주석을 못 달아서 여기에 따로 씁니다. `settings.json.examp
 
 > `deny`는 "문서로 하지 마"(레벨 2)를 **"물리적으로 못 함"(레벨 3)** 으로 바꾸는 장치입니다. 하네스의 핵심입니다.
 
+## 최상위 옵션 (제 실사용값)
+
+| 키 | 값 | 왜 |
+|---|---|---|
+| `language` | `"Korean"` | 응답 언어 고정 |
+| `effortLevel` | `"xhigh"` | 추론 강도. 가볍게 쓰실 거면 낮추세요 |
+| `theme` / `tui` | `"dark"` / `"fullscreen"` | 취향 |
+| `verbose` | `true` | 도구 호출 내용을 다 보여줌. **훅을 만들 땐 켜두는 게 낫습니다** |
+| `autoMemoryEnabled` | `true` | 자동 메모리. 스키마와 운영 규칙은 [`memory/README.md`](memory/README.md) |
+
 ## `permissions.ask` — 되돌리기 어려운 것
 
 밖으로 나가는 행동은 자동 승인하지 마세요. `git push`, `npm publish`, 레포 생성 등.
@@ -52,8 +62,26 @@ JSON은 주석을 못 달아서 여기에 따로 씁니다. `settings.json.examp
 ]
 ```
 
+## `statusLine` — 컨텍스트 잔량을 늘 보이게
+
+```json
+"statusLine": { "type": "command", "command": "~/.claude/statusline.sh", "padding": 0 }
+```
+
+`claude/statusline.sh`를 `~/.claude/statusline.sh`로 복사하고 `chmod +x` 하세요.
+컨텍스트 사용률이 **80%·90%에서 경고**로 바뀝니다 (스크립트 상단 `ALERT_THRESHOLD_1/2`에서 조절).
+
+> 이게 있으면 "언제 `/smart-handoff` 하고 compact 할지"를 **감이 아니라 숫자로** 판단하게 됩니다.
+> 사용량 표시는 `scripts/fetch-usage.sh`·`fetch-realtime.sh`를 함께 `~/.claude/scripts/`에 두어야 동작합니다.
+
+## `enabledPlugins` — 켜둔 공식/커뮤니티 플러그인
+
+제가 켜둔 것 중 의존성 없는 것만 남겼습니다. `/plugin` 으로 설치한 뒤 여기에 등록됩니다.
+LSP 플러그인(typescript·pyright)은 **해당 언어를 안 쓰시면 빼세요.**
+
 ## 주의
 
 - **훅은 새 세션부터 적용됩니다.** 고쳤는데 안 먹으면 세션을 새로 여세요.
 - 셸 훅 대부분이 `jq`를 씁니다: `brew install jq`
 - 훅이 exit 2로 끝나면 그 도구 호출이 **차단**됩니다. 직접 만들 때 이걸 이용하세요 (`docs/04_훅으로_강제하기.md`).
+- **`PreCompact`는 `manual`과 `auto` 두 matcher를 각각 등록해야 합니다.** 하나만 걸면 자동 압축 때는 백업이 안 됩니다 — 정작 백업이 제일 필요한 순간이 자동 압축입니다.

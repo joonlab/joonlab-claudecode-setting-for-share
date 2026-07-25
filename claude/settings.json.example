@@ -1,5 +1,11 @@
 {
   "cleanupPeriodDays": 99999,
+  "language": "Korean",
+  "effortLevel": "xhigh",
+  "theme": "dark",
+  "tui": "fullscreen",
+  "verbose": true,
+  "autoMemoryEnabled": true,
   "permissions": {
     "deny": [
       "Bash(rm -rf:*)",
@@ -13,6 +19,7 @@
       "Bash(chmod -R 777:*)",
       "Bash(git push --force:*)",
       "Bash(git reset --hard:*)",
+      "Bash(pkill -f:*)",
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Read(**/*credentials*.json)",
@@ -42,6 +49,12 @@
     ],
     "PreToolUse": [
       {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "python3 ~/.claude/hooks/check-unpaired-surrogates.py --pretooluse" }
+        ]
+      },
+      {
         "matcher": "AskUserQuestion",
         "hooks": [
           { "type": "command", "command": "~/.claude/hooks/validate-askuserquestion.sh" }
@@ -50,7 +63,13 @@
     ],
     "PreCompact": [
       {
-        "matcher": "",
+        "matcher": "manual",
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/precompact-backup.sh" }
+        ]
+      },
+      {
+        "matcher": "auto",
         "hooks": [
           { "type": "command", "command": "~/.claude/hooks/precompact-backup.sh" }
         ]
@@ -72,5 +91,17 @@
         ]
       }
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh",
+    "padding": 0
+  },
+  "enabledPlugins": {
+    "document-skills@anthropic-agent-skills": true,
+    "example-skills@anthropic-agent-skills": true,
+    "skill-creator@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "pyright-lsp@claude-plugins-official": true
   }
 }

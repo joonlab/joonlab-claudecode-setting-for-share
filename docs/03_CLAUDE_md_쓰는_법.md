@@ -33,7 +33,9 @@
 
 ## 쓰는 순서
 
-`claude/CLAUDE.md.template`을 복사해서 시작하되, 이 순서로 채우세요.
+**두 가지가 있습니다.** 처음이면 `claude/CLAUDE.md.starter`(30~40줄 빈칸)로, 이미 감이 잡혔으면 `claude/CLAUDE.md`(제 실사용본 일반화판)에서 **필요한 절만 골라** 가져가세요.
+
+starter는 이 순서로 채우시면 됩니다.
 
 1. **1절 (이 프로젝트는)** — 5분. AI가 넘겨짚는 걸 가장 많이 줄여줍니다.
 2. **2절 (폴더 지도)** — 5분. "어디에 뭐가 있는지"를 적어두면 매번 탐색하는 비용이 사라집니다.
@@ -54,7 +56,7 @@
 
 ```
 # 3개월에 한 번쯤
-~/.claude/scripts/instruction-audit.py
+python3 ~/.claude/scripts/instruction-audit.py
 ```
 
 지시문끼리 **중복·충돌**하는 곳을 찾아줍니다. CLAUDE.md·메모리·스킬이 서로 다른 말을 하기 시작하면 Claude는 아무거나 고릅니다.

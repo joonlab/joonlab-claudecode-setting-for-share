@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# [참고 구현] 개인 지식베이스(마크다운 노트 모음)의 무결성 점검 예시.
-# 미등재 문서·끊어진 링크·명명 규칙 위반을 찾는다. 아래 경로를 본인 노트 폴더로 바꿔 쓰세요.
-"""PKM 무결성 점검 (5, 2026-07-18 / frontmatter 강제 2026-07-19)
+# 노트 폴더(마크다운 모음)의 무결성 점검 — 미등재 문서·끊어진 링크·명명/frontmatter 위반 탐지.
+# 폴더 지정:  NOTES_DIR=~/my-notes python3 note-lint.py
+"""노트 폴더 무결성 점검 (5, 2026-07-18 / frontmatter 강제 2026-07-19)
 - llms.txt 미등재 파일 / 등재됐지만 없는 파일(dangling) / 폴더별 명명규칙 위반 탐지
 - frontmatter 강제: 전 문서 created/updated(YYYY-MM-DD) 필수, 2026-07-19 이후 신규 문서는 source도 필수
 - 한글 NFC/NFD 정규화 후 비교 (macOS 필수)
@@ -9,7 +9,8 @@
 """
 import datetime, os, re, sys, time, unicodedata
 
-BASE = os.path.expanduser('~/PKM')
+# 내 노트 폴더. NOTES_DIR 환경변수로 덮어쓸 수 있습니다.
+BASE = os.path.expanduser(os.environ.get('NOTES_DIR', '~/notes'))
 JOURNAL = os.path.expanduser('~/.claude/audit-journal.md')
 FM_RE = re.compile(r'^---\n(.*?)\n---\n', re.S)
 DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
@@ -77,7 +78,7 @@ for folder, name_re in RULES.items():
         issues += len(missing) + len(dangling) + len(badname) + len(badfm)
 
 if issues == 0:
-    print('PKM lint OK — 미등재/댕글링/명명/frontmatter 위반 0건')
+    print('note-lint OK — 미등재/댕글링/명명/frontmatter 위반 0건')
     journal('OK — 위반 0건')
     sys.exit(0)
 print(f'\n총 {issues}건 — llms.txt 갱신·파일명·frontmatter 수정 필요')

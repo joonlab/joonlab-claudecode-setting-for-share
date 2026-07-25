@@ -4,7 +4,10 @@
 > 개인적인 것 · 민감한 것 · 특정 프로젝트에만 쓰는 것만 빼고 대부분 그대로 공개합니다.
 
 Claude Code를 "질문하면 답해주는 챗봇"으로 쓰다가, **"내 규칙 안에서 알아서 일하는 시스템"** 으로 넘어가려는 분들을 위한 설정 모음입니다.
-훅(Hook) 9개 · 커맨드 5개 · 서브에이전트 6개 · 유틸 스크립트 7개 · 범용 스킬 **56개**가 들어 있습니다.
+**전역 `CLAUDE.md` 실물(일반화판)** · 훅 9개 · 커맨드 5개 · 서브에이전트 6개 · 유틸 스크립트 11개 · 상태줄 · 메모리 스키마 · 범용 스킬 **57개**가 들어 있습니다.
+
+> 원칙: **제가 실제로 쓰는 걸 거의 그대로 옮기고, 개인·민감한 것만 일반화**했습니다.
+> "좋아 보이는 걸 새로 만든 것"이 아니라 "매일 돌아가고 있는 것"입니다.
 
 ---
 
@@ -23,11 +26,11 @@ Claude Code를 "질문하면 답해주는 챗봇"으로 쓰다가, **"내 규칙
 | 축 | 뭘 정하는가 | 이 레포에서 |
 |---|---|---|
 | ① **구조** | 에이전트를 몇 개, 어떻게 배치할지 | `claude/agents/`, `examples/` |
-| ② **맥락** | AI가 뭘 알고 시작하는지 | `CLAUDE.md.template`, 메모리, 스킬 |
-| ③ **계획** | "해줘" 대신 단계를 나누는 법 | `/goal-prompt-builder`, `docs/` |
-| ④ **실행** | 어떤 도구(MCP·스킬)로 실제 일하는지 | `claude/skills/` 56개 |
+| ② **맥락** | AI가 뭘 알고 시작하는지 | **`claude/CLAUDE.md`**, `memory/`, 스킬 |
+| ③ **계획** | "해줘" 대신 단계를 나누는 법 | `claude/prompts.md`, `goal-prompt-builder`, `docs/` |
+| ④ **실행** | 어떤 도구(MCP·스킬)로 실제 일하는지 | `claude/skills/` 57개 |
 | ⑤ **검증** | 만든 AI 말고 **다른 눈**으로 확인 | `agent-council`, 훅, `secret-scan.sh` |
-| ⑥ **개선** | 로그를 쌓아 시스템이 스스로 나아짐 | `/weekly-review`, `instruction-audit.py` |
+| ⑥ **개선** | 로그를 쌓아 시스템이 스스로 나아짐 | `note-save`+`llms.txt`, `/weekly-review`, `instruction-audit.py` |
 
 > **한 줄 원칙**: 만들어놓기만 하면 **레벨 2**, 시스템이 규칙을 **강제하면 레벨 3**, 시스템이 **스스로를 고치면 레벨 4**.
 > 문서에 "하지 마"라고 적는 것과, 훅이 실제로 막는 것은 완전히 다른 단계입니다.
@@ -71,6 +74,7 @@ Claude가 알아서 ① 현재 `~/.claude` 상태를 진단하고 ② 충돌을 
 | `settings.json.example`의 `permissions.deny` | `rm`·`sudo rm` 같은 파괴 명령이 **거부**됨 |
 | `hooks/precompact-backup.sh` | 컨텍스트가 압축되기 직전 대화 전문이 **Markdown으로 자동 백업**. 날려먹고 후회하는 일이 사라짐 |
 | `scripts/secret-scan.sh` | 공개 배포·커밋 전에 **API 키·이메일·전화번호**가 섞였는지 검사. `--public <폴더>`로 배포 직전 게이트 |
+| `statusline.sh` | 컨텍스트 잔량이 늘 보이고 80%·90%에 경고. "언제 핸드오프할지"를 감이 아니라 숫자로 판단 |
 
 ### 🔵 레벨 2 — 맥락 관리 (첫 주)
 
@@ -78,7 +82,9 @@ Claude가 알아서 ① 현재 `~/.claude` 상태를 진단하고 ② 충돌을 
 
 | 넣을 것 | 켜지면 이렇게 됩니다 |
 |---|---|
-| `CLAUDE.md.template` | 프로젝트마다 "여긴 뭐 하는 곳이고, 뭘 하면 안 되고, 어떻게 보고해라"가 고정됨 |
+| **`CLAUDE.md`** (실물) 또는 `CLAUDE.md.starter` | "여긴 뭐 하는 곳이고, 뭘 하면 안 되고, 어떻게 보고해라"가 매 세션 고정됨. **처음이면 starter부터** |
+| `memory/README.md` | 자동 메모리를 스키마로 관리 — 규칙은 CLAUDE.md, 사실은 메모리, 지식은 노트 |
+| `prompts.md` | 되묻기·병렬·프로젝트 시작 등 **설정 안 바꾸고 오늘부터** 쓰는 것들 |
 | `commands/smart-handoff.md` | 긴 세션을 **작업 블록 단위로 압축**해 넘김. compact 때 맥락이 통째로 증발하는 걸 막음 |
 | `commands/smart-handoff-parallel.md` | 위의 병렬판 — 블록별로 서브에이전트가 동시에 압축하고, **merge verifier가 손실을 먼저 검출** |
 | `hooks/stop-notify.sh` | 긴 작업이 끝나면 알림. 화면 붙잡고 기다릴 필요 없음 |
@@ -101,6 +107,7 @@ Claude가 알아서 ① 현재 `~/.claude` 상태를 진단하고 ② 충돌을 
 
 | 넣을 것 | 켜지면 이렇게 됩니다 |
 |---|---|
+| **`skills/note-save`** + `scripts/note-lint.py`·`note-search.py` | 작업이 끝나면 AI가 **"노트에 저장할까요?"라고 먼저 물어봄.** 저장 시 인덱스 등재·검증·커밋까지 계약으로 강제 → 지식이 실제로 쌓임 |
 | `commands/weekly-review.md` | 주 1회 지난 작업을 집계해 **"3번 반복한 건 스킬로, 3번 실수한 건 규칙으로"** 를 판단 |
 | `scripts/instruction-audit.py` | 쌓인 지시문(CLAUDE.md·메모리·스킬)의 **중복·충돌**을 감사 |
 | `scripts/skill-usage-stats.py` | 어떤 스킬이 실제로 쓰이는지 통계 → 안 쓰는 건 정리 |
@@ -112,13 +119,17 @@ Claude가 알아서 ① 현재 `~/.claude` 상태를 진단하고 ② 충돌을 
 
 ```
 claude/
-├── CLAUDE.md.template     프로젝트 규칙 템플릿 (빈칸 채우기식)
-├── settings.json.example  권한·훅 배선 예시
+├── CLAUDE.md          ★ 제가 실제로 쓰는 전역 규칙 (개인 부분만 <플레이스홀더>)
+├── CLAUDE.md.starter    처음이라면 이것부터 — 30~40줄 빈칸 채우기
+├── prompts.md           상시 프롬프트 — 되묻기·병렬·레벨게이팅·프로젝트 시작
+├── settings.json.example + settings.README.md   권한·훅·상태줄 배선 + 해설
+├── statusline.sh        컨텍스트 잔량 상태줄 (80%·90% 경고)
+├── memory/README.md     자동 메모리 스키마·운영 규칙 (내용은 개인이라 제외)
 ├── hooks/       (9)  훅 — 규칙을 "강제"로 바꾸는 장치
 ├── commands/    (5)  슬래시 커맨드 — /smart-handoff, /agents, /pipeline, /weekly-review
 ├── agents/      (6)  서브에이전트 — 번역·포맷·HTML추출·주소변환 등
-├── scripts/     (7)  유틸 — secret-scan, instruction-audit, skill-usage-stats 등
-└── skills/     (56)  범용 스킬 (아래)
+├── scripts/    (11)  유틸 — secret-scan, note-lint/search, instruction-audit, 세션 마이그레이션 등
+└── skills/     (57)  범용 스킬 (아래) — note-save 포함
 
 examples/
 └── founder-os-harness-kit/   프로젝트 1개짜리 최소 하네스 완제품 (그대로 복사해 쓰는 용)
@@ -140,10 +151,11 @@ docs/            개념 설명 — 하네스가 뭔지부터 훅 만드는 법�
 
 설정 배선 해설은 [`claude/settings.README.md`](claude/settings.README.md)에 따로 있습니다.
 
-### 스킬 56개 (분류)
+### 스킬 57개 (분류)
 
 | 분류 | 스킬 |
 |---|---|
+| **지식 축적** | **`note-save`** — 저장 계약(폴더·파일명·frontmatter·llms.txt 등재·lint·커밋)을 강제하는 유일 통로 |
 | **오케스트레이션** | `agent-council` `framework-selection` `deep-agents-core/memory/orchestration` `goal-prompt-builder` |
 | **하네스 제작** | `hook-creator` `subagent-creator` `slash-command-creator` |
 | **브라우저·리서치** | `browser-automation` `cmux-browser` `aside-browser` `playwright-cli` `web-to-markdown` |
@@ -158,18 +170,20 @@ docs/            개념 설명 — 하네스가 뭔지부터 훅 만드는 법�
 
 ## 4. 안 들어있는 것 (그리고 왜)
 
-정직하게 밝힙니다. 제 실제 환경에는 스킬이 200개 넘게 있지만, 여기엔 56개만 넣었습니다.
+정직하게 밝힙니다. 제 실제 환경에는 스킬이 200개 넘게 있지만, 여기엔 57개만 넣었습니다.
 
 | 뺀 것 | 이유 |
 |---|---|
 | Gmail·Google Workspace·Drive·Calendar 스킬 40여 종 | **개인 OAuth 토큰과 전용 CLI에 묶여** 있어 남의 환경에서 안 돕니다 |
 | 카카오톡·타임트리·패들릿·KRX 등 자체 리버스 엔지니어링 도구 | **개인 계정 인증**이 전제. 공개하면 오작동·오남용 위험 |
-| PKM(개인 지식관리)·히스토리 뷰어·집 맥 원격제어 | **제 폴더 구조에 종속**. 개념은 `docs/`에 설명만 남겨뒀습니다 |
+| 지식기반 **내용물**(제 노트 수백 편)·메모리 100여 개 | 개인 기록입니다. **시스템(스킬·스크립트·스키마)은 전부 넣었으니** 폴더만 만들면 바로 돕니다 |
+| 대화 히스토리 뷰어·집 맥 원격제어·개인 디렉토리 동기화 | 제 환경 구조에 종속. 별도로 떼어내야 해서 이번엔 제외 |
 | 고객사 전용 템플릿, 개인 글쓰기 하네스 | 계약·프라이버시 |
 | 개인 용어집·평가 픽스처 | 실명이 들어 있어 **범용 템플릿으로 교체**했습니다 |
 | 업무 페르소나 10종, Orca 오케스트레이션 스킬 | 제가 만든 게 아닌 **제3자 플러그인 제공물**이고, 제외한 `gws` CLI에 의존해 여기선 동작하지 않습니다 |
 
-> `scripts/pkm-lint.py`, `scripts/pkm-search.py`는 개인 지식베이스용이지만 **구조를 참고하시라고 남겨뒀습니다.** 경로만 본인 것으로 바꾸면 동작합니다.
+> `scripts/note-lint.py`·`note-search.py`는 `NOTES_DIR` 환경변수만 지정하면 바로 동작합니다 (기본 `~/notes`).
+> `scripts/migrate-claude-project-paths.py`·`rename-session.py`는 **폴더를 옮긴 뒤 과거 세션을 `--resume`으로 못 여는 문제**를 고치는 도구입니다. macOS 한글 경로의 NFC/NFD 함정까지 처리합니다.
 
 ---
 

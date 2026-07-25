@@ -65,7 +65,8 @@ say ""
 # ── 레벨 1 · 사고 방지 ───────────────────────────────────────────────
 say "▸ 레벨 1 — 사고 방지"
 for f in precompact-backup.sh; do copy_file "$REPO/claude/hooks/$f" "$DEST/hooks/$f"; done
-for f in secret-scan.sh; do copy_file "$REPO/claude/scripts/$f" "$DEST/scripts/$f"; done
+for f in secret-scan.sh fetch-usage.sh fetch-realtime.sh; do copy_file "$REPO/claude/scripts/$f" "$DEST/scripts/$f"; done
+copy_file "$REPO/claude/statusline.sh" "$DEST/statusline.sh"
 if [[ ! -e "$DEST/settings.json" ]]; then
   copy_file "$REPO/claude/settings.json.example" "$DEST/settings.json"
 else
@@ -80,9 +81,13 @@ if [[ "$LEVEL" -ge 2 ]]; then
   say "▸ 레벨 2 — 맥락 관리"
   for f in stop-notify.sh convert-transcript.py; do copy_file "$REPO/claude/hooks/$f" "$DEST/hooks/$f"; done
   for f in smart-handoff.md smart-handoff-parallel.md; do copy_file "$REPO/claude/commands/$f" "$DEST/commands/$f"; done
+  copy_file "$REPO/claude/prompts.md" "$DEST/prompts.md"
+  mkdir -p "$DEST/memory" 2>/dev/null || true
+  copy_file "$REPO/claude/memory/README.md" "$DEST/memory/README.md"
   if [[ ! -e "$DEST/CLAUDE.md" ]]; then
-    copy_file "$REPO/claude/CLAUDE.md.template" "$DEST/CLAUDE.md"
-    say "    → 빈칸(____)을 채우세요. Claude에게 시켜도 됩니다."
+    copy_file "$REPO/claude/CLAUDE.md.starter" "$DEST/CLAUDE.md"
+    say "    → 빈칸(<...>)을 채우세요. Claude에게 시켜도 됩니다."
+    say "    → 제 실사용본 전체가 필요하면 claude/CLAUDE.md 를 보고 필요한 절만 옮기세요."
   else
     say "  = CLAUDE.md 이미 있음 — 건드리지 않습니다."
   fi
@@ -105,8 +110,11 @@ if [[ "$LEVEL" -ge 4 ]]; then
   say "▸ 레벨 4 — 자가 개선"
   copy_file "$REPO/claude/hooks/weekly-review-reminder.sh" "$DEST/hooks/weekly-review-reminder.sh"
   copy_file "$REPO/claude/commands/weekly-review.md" "$DEST/commands/weekly-review.md"
-  for f in instruction-audit.py skill-usage-stats.py memory-guard.sh; do
+  for f in instruction-audit.py skill-usage-stats.py memory-guard.sh note-lint.py note-search.py; do
     copy_file "$REPO/claude/scripts/$f" "$DEST/scripts/$f"; done
+  if [[ -d "$DEST/skills/note-save" ]]; then say "  = 이미 있음 note-save"
+  else say "  + 스킬 note-save"; run "cp -R '$REPO/claude/skills/note-save' '$DEST/skills/'"; fi
+  say "  ※ note-save 를 쓰려면 NOTES_DIR 환경변수를 지정하세요 (기본 ~/notes)."
   say ""
 fi
 
@@ -136,7 +144,7 @@ fi
 
 # ── 마무리 ───────────────────────────────────────────────────────────
 if [[ $DRY -eq 0 ]]; then
-  chmod +x "$DEST"/hooks/*.sh "$DEST"/hooks/*.py "$DEST"/scripts/*.sh 2>/dev/null || true
+  chmod +x "$DEST"/hooks/*.sh "$DEST"/hooks/*.py "$DEST"/scripts/*.sh "$DEST"/statusline.sh 2>/dev/null || true
 fi
 
 say "완료."

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-# [참고 구현] 개인 지식베이스 하이브리드 검색(SQLite FTS5 렉시컬 + 임베딩 시맨틱) 예시.
-# 그대로 쓰기보다 '이렇게 만들 수 있다'는 구조 참고용입니다. 경로를 본인 노트 폴더로 바꾸세요.
-"""PKM 하이브리드 검색 (개선, 2026-07-19)
+# 노트 하이브리드 검색 — SQLite FTS5 렉시컬 + 임베딩 시맨틱. 검색 시 변경분 자동 증분 재색인.
+# 폴더 지정:  NOTES_DIR=~/my-notes python3 note-search.py search "질의"
+"""노트 하이브리드 검색 (개선, 2026-07-19)
 
 렉시컬(SQLite FTS5 trigram·BM25) + 시맨틱(gemini-embedding-001·768d) 검색을 RRF로 융합해
-~/PKM 전체를 에이전트가 CLI로 조회한다. 검색 시 스테일 파일을 자동 증분 재색인한다(자동 갱신).
+노트 폴더 전체를 에이전트가 CLI로 조회한다. 검색 시 스테일 파일을 자동 증분 재색인한다(자동 갱신).
 임베딩 키/네트워크 부재 시 렉시컬 전용으로 자동 강등.
 
 사용법:
@@ -15,7 +15,8 @@
 import argparse, hashlib, json, math, os, re, sqlite3, struct, subprocess, sys, time, unicodedata
 import urllib.request
 
-PKM = os.path.expanduser('~/PKM')
+# 내 노트 폴더. NOTES_DIR 환경변수로 덮어쓸 수 있습니다.
+PKM = os.path.expanduser(os.environ.get('NOTES_DIR', '~/notes'))
 DB_DIR = os.path.join(PKM, '.search')
 DB = os.path.join(DB_DIR, 'index.db')
 EMBED_MODEL = 'gemini-embedding-001'
@@ -229,7 +230,7 @@ def search(query, k=8, folder=None, lexical_only=False, as_json=False):
             break
     if not results:  # 실패 쿼리 수집 (C3 4점 씨앗 — 리콜 점검의 원천 데이터)
         try:
-            with open(os.path.expanduser('~/.claude/logs/pkm-search-misses.log'), 'a', encoding='utf-8') as f:
+            with open(os.path.expanduser('~/.claude/logs/note-search-misses.log'), 'a', encoding='utf-8') as f:
                 f.write(f"{time.strftime('%Y-%m-%d %H:%M')}\t{query}\n")
         except OSError:
             pass
