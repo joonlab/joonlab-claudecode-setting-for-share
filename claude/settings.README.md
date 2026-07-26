@@ -45,7 +45,7 @@ JSON은 주석을 못 달아서 여기에 따로 씁니다. `settings.json.examp
 |---|---|---|
 | `UserPromptSubmit` | `skill-forced-eval.sh` | 매 프롬프트마다 "쓸 스킬을 먼저 평가하고 활성화하라"를 주입. **스킬 발동률이 눈에 띄게 올라갑니다** |
 | | `agent-teams-reminder.sh` | 프롬프트에 "agent team" 이 보이면 팀 기반 병렬 절차를 상기 |
-| | `check-unpaired-surrogates.py` | 깨진 유니코드(짝 없는 서로게이트)로 API 호출이 실패하는 걸 사전 차단 |
+| | `check-unpaired-surrogates.py` | 깨진 유니코드(짝 없는 서로게이트)로 API 호출이 실패하는 걸 사전 차단. **`PreToolUse`(matcher `*`)에도 함께 걸어** 도구 인자까지 검사합니다 |
 | `PreToolUse(AskUserQuestion)` | `validate-askuserquestion.sh` | 되묻기 도구를 빈 인자로 호출하면 **차단하고 올바른 형식을 알려줌** |
 | `PreCompact` | `precompact-backup.sh` | 컨텍스트 압축 **직전** 대화 전문을 Markdown으로 백업 |
 | `SessionStart` | `weekly-review-reminder.sh` | 마지막 주간 리뷰가 7일 넘었으면 알림 |

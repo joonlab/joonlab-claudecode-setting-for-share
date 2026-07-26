@@ -6,6 +6,9 @@
 #       매 프롬프트마다 "쓸 스킬을 먼저 평가하고 활성화하라"를 주입해 발동률을 크게 끌어올린다.
 # 비용: 매 턴 수십 토큰 + 응답 서두가 조금 길어짐. 스킬이 5개 미만이면 굳이 안 켜도 된다.
 # 끄기: settings.json 의 UserPromptSubmit 목록에서 이 줄을 빼면 된다.
+#
+# 근거: 스킬을 먼저 평가하게 하면 발동률이 20% → 84% 로 올라간다는 Scott Spence 의 조사.
+#       그 자료를 그대로 AI 에게 주고 내 환경용으로 만들게 한 것이 이 훅이다.
 
 cat <<'EOF'
 INSTRUCTION: MANDATORY SKILL ACTIVATION SEQUENCE

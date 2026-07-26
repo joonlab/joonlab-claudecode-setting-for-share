@@ -80,6 +80,7 @@ say ""
 if [[ "$LEVEL" -ge 2 ]]; then
   say "▸ 레벨 2 — 맥락 관리"
   for f in stop-notify.sh convert-transcript.py; do copy_file "$REPO/claude/hooks/$f" "$DEST/hooks/$f"; done
+  for f in migrate-claude-project-paths.py rename-session.py; do copy_file "$REPO/claude/scripts/$f" "$DEST/scripts/$f"; done
   for f in smart-handoff.md smart-handoff-parallel.md; do copy_file "$REPO/claude/commands/$f" "$DEST/commands/$f"; done
   copy_file "$REPO/claude/prompts.md" "$DEST/prompts.md"
   if [[ -d "$DEST/skills/claude-history-viewer" ]]; then say "  = 이미 있음 claude-history-viewer"

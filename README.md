@@ -30,7 +30,7 @@ Claude Code를 "질문하면 답해주는 챗봇"으로 쓰다가, **"내 규칙
 | ③ **계획** | "해줘" 대신 단계를 나누는 법 | `claude/prompts.md`, `goal-prompt-builder`, `docs/` |
 | ④ **실행** | 어떤 도구(MCP·스킬)로 실제 일하는지 | `claude/skills/` 58개 |
 | ⑤ **검증** | 만든 AI 말고 **다른 눈**으로 확인 | `agent-council`, 훅, `secret-scan.sh` |
-| ⑥ **개선** | 로그를 쌓아 시스템이 스스로 나아짐 | `note-save`+`llms.txt`, `/weekly-review`, `instruction-audit.py` |
+| ⑥ **개선** | 로그를 쌓아 시스템이 스스로 나아짐 | `note-save`+`llms.txt`, `/weekly-review`, `instruction-audit.py`, `skill-usage-stats.py` |
 
 > **한 줄 원칙**: 만들어놓기만 하면 **레벨 2**, 시스템이 규칙을 **강제하면 레벨 3**, 시스템이 **스스로를 고치면 레벨 4**.
 > 문서에 "하지 마"라고 적는 것과, 훅이 실제로 막는 것은 완전히 다른 단계입니다.
@@ -86,7 +86,7 @@ SETUP_클로드에게.md 를 읽고, 내 환경에 맞게 단계적으로 설치
 <details>
 <summary>폴더 경로 알아내는 법</summary>
 
-- **macOS**: Finder에서 폴더를 **우클릭 → `Option`(⌥) 키를 꾹 누르면** 메뉴가 `"경로 이름 복사"`로 바뀝니다
+- **macOS**: Finder에서 폴더를 **우클릭 → `Option`(⌥) 키를 꾹 누르면** 메뉴가 `경로 이름으로 복사`(영문 `Copy as Pathname`)로 바뀝니다
 - **Windows**: 폴더 우클릭 → `경로로 복사`
 - 압축을 아직 안 푸셨다면 zip 경로를 주면서 *"이 압축 풀고 나서"* 라고 하셔도 됩니다
 
@@ -167,7 +167,7 @@ docs/02_레벨_사다리와_자가진단.md 를 읽고, 내 ~/.claude 와 지금
 
 | 넣을 것 | 켜지면 이렇게 됩니다 |
 |---|---|
-| `settings.json.example`의 `permissions.deny` | `rm`·`sudo rm` 같은 파괴 명령이 **거부**됨 |
+| `settings.json.example`의 `permissions.deny` | `rm -rf`·`sudo rm`·`git reset --hard` 등이 **거부**됨 (승인 팝업도 안 뜸). 인자 없는 `rm`까지 막고 싶으면 항목을 추가하세요 |
 | `hooks/precompact-backup.sh` | 컨텍스트가 압축되기 직전 대화 전문이 **Markdown으로 자동 백업**. 날려먹고 후회하는 일이 사라짐 |
 | `scripts/secret-scan.sh` | 공개 배포·커밋 전에 **API 키·이메일·전화번호**가 섞였는지 검사. `--public <폴더>`로 배포 직전 게이트 |
 | `statusline.sh` | 컨텍스트 잔량이 늘 보이고 80%·90%에 경고. "언제 핸드오프할지"를 감이 아니라 숫자로 판단 |
@@ -192,9 +192,9 @@ docs/02_레벨_사다리와_자가진단.md 를 읽고, 내 ~/.claude 와 지금
 
 | 넣을 것 | 켜지면 이렇게 됩니다 |
 |---|---|
-| `hooks/skill-forced-eval.sh` | 매 프롬프트마다 **"어떤 스킬을 쓸지 먼저 평가하고 활성화하라"** 를 강제. 스킬을 만들어놓고 안 쓰는 문제가 사라짐 |
+| `hooks/skill-forced-eval.sh` | 매 프롬프트마다 **"어떤 스킬을 쓸지 먼저 평가하고 활성화하라"** 를 강제. 스킬을 만들어놓고 안 쓰는 문제가 사라짐 (발동률 20%→84%, Scott Spence 조사) |
 | `hooks/validate-askuserquestion.sh` | AI가 되묻는 도구를 잘못 호출하면 **차단하고 올바른 형식을 알려줌** |
-| `hooks/agent-teams-reminder.sh` | "병렬로 해줘"라고 하면 팀 기반 병렬 패턴을 쓰도록 상기 |
+| `hooks/agent-teams-reminder.sh` | 프롬프트에 **`agent team(s)`** (영문)이 들어가면 팀 기반 병렬 절차를 상기시킴. `subagent`/`서브에이전트`가 같이 있으면 건너뜀 |
 | `commands/agents.md`, `commands/pipeline.md` | 여러 에이전트를 팀으로 굴리는 표준 절차 |
 | `agents/*.md` | 특정 작업 전용 서브에이전트 6종 (번역·포맷·추출 등) |
 
@@ -206,7 +206,7 @@ docs/02_레벨_사다리와_자가진단.md 를 읽고, 내 ~/.claude 와 지금
 |---|---|
 | **`skills/note-save`** + `scripts/note-lint.py`·`note-search.py` | 작업이 끝나면 AI가 **"노트에 저장할까요?"라고 먼저 물어봄.** 저장 시 인덱스 등재·검증·커밋까지 계약으로 강제 → 지식이 실제로 쌓임 |
 | `commands/weekly-review.md` | 주 1회 지난 작업을 집계해 **"3번 반복한 건 스킬로, 3번 실수한 건 규칙으로"** 를 판단 |
-| `scripts/instruction-audit.py` | 쌓인 지시문(CLAUDE.md·메모리·스킬)의 **중복·충돌**을 감사 |
+| `scripts/instruction-audit.py` | **어댑터 드리프트**(GEMINI.md·AGENTS.md가 CLAUDE.md보다 낡았는지) + **중복 자산**(커맨드 파일 SHA-256 동일, 커맨드↔스킬 이름 충돌) 감사 |
 | `scripts/skill-usage-stats.py` | 어떤 스킬이 실제로 쓰이는지 통계 → 안 쓰는 건 정리 |
 | `scripts/memory-guard.sh` | 서브에이전트를 과하게 띄웠을 때 메모리 폭주를 감시 (macOS) |
 

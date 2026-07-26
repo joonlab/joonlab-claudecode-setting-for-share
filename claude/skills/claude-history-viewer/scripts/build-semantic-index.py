@@ -8,7 +8,7 @@
 렉시컬(FTS5) 인덱스는 update-index.py가 전체 세션에 대해 계속 유지한다. 이 스크립트는 그 위에
 시맨틱 레이어만 얹으며, update-index의 60초 주기에는 포함되지 않는다(비용/지연 회피 — 수동/가끔 실행).
 
-임베딩 로직(embed/pack/unpack/api_key)은 ~/.claude/scripts/pkm-search.py의 검증된 패턴을 이식했다.
+임베딩 로직(embed/pack/unpack/api_key)은 ~/.claude/scripts/note-search.py의 검증된 패턴을 이식했다.
 
 사용법:
   build-semantic-index.py                # 증분 빌드 (이름 있는 세션 대상, 변경분만)

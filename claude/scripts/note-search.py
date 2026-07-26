@@ -8,9 +8,9 @@
 임베딩 키/네트워크 부재 시 렉시컬 전용으로 자동 강등.
 
 사용법:
-  pkm-search.py index [--full]          # 색인 (증분 / --full 전체 재구축)
-  pkm-search.py search "질의" [--k 8] [--folder 13_Troubleshooting] [--lexical-only] [--json]
-  pkm-search.py status                  # 커버리지·최종 색인 시각
+  note-search.py index [--full]          # 색인 (증분 / --full 전체 재구축)
+  note-search.py search "질의" [--k 8] [--folder 13_Troubleshooting] [--lexical-only] [--json]
+  note-search.py status                  # 커버리지·최종 색인 시각
 """
 import argparse, hashlib, json, math, os, re, sqlite3, struct, subprocess, sys, time, unicodedata
 import urllib.request

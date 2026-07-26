@@ -5,7 +5,7 @@
 - llms.txt 미등재 파일 / 등재됐지만 없는 파일(dangling) / 폴더별 명명규칙 위반 탐지
 - frontmatter 강제: 전 문서 created/updated(YYYY-MM-DD) 필수, 2026-07-19 이후 신규 문서는 source도 필수
 - 한글 NFC/NFD 정규화 후 비교 (macOS 필수)
-- 종료 코드: 문제 있으면 1, 없으면 0. /weekly-review·pkm-save에서 호출. 결과는 감사 저널에 1줄 적재.
+- 종료 코드: 문제 있으면 1, 없으면 0. /weekly-review·note-save에서 호출. 결과는 감사 저널에 1줄 적재.
 """
 import datetime, os, re, sys, time, unicodedata
 
@@ -46,7 +46,7 @@ def check_frontmatter(path):
 def journal(line):
     try:
         with open(JOURNAL, 'a', encoding='utf-8') as f:
-            f.write(f"- {time.strftime('%Y-%m-%d %H:%M')} pkm-lint: {line}\n")
+            f.write(f"- {time.strftime('%Y-%m-%d %H:%M')} note-lint: {line}\n")
     except OSError:
         pass
 
