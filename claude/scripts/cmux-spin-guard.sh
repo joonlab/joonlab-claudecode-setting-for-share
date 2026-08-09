@@ -5,7 +5,7 @@
 #       (LazySubviewPlacements.placeSubviews)을 무한 재계산하며 CPU 100%(state R)로
 #       35분간 스핀 → 앱 not responding + footprint 9.3GB까지 누수. memory-guard는
 #       "메모리" 신호(free/compressor/wired)만 봐서 이 "CPU 스핀"은 못 잡았음.
-#       이 가드는 그 사각지대를 메운다. 상세: PKM 13_Troubleshooting cmux hang 기록.
+#       이 가드는 그 사각지대를 메운다.
 # 등록: ~/Library/LaunchAgents/com.<본인식별자>.cmux-spin-guard.plist (30초 간격)
 #
 # 정책: 자동 kill 하지 않음(memory-guard와 동일). "조기 알림 + 로그"만. 재시작은 사람이 판단.

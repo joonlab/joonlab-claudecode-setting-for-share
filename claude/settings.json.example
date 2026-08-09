@@ -1,11 +1,17 @@
 {
+  "_README": [
+    "이 파일은 '전부 켰을 때' 의 참조 배선입니다. 통째로 복사하지 마세요.",
+    "레벨별로 무엇을 켜는지는 settings.README.md 를 보세요.",
+    "각 훅 항목 옆의 _level 은 주석용이며 Claude Code 는 무시합니다.",
+    "이미 settings.json 이 있다면 통째 교체하지 말고 병합하세요 — 기존 permissions.allow 와 MCP 설정이 날아갑니다."
+  ],
+
   "cleanupPeriodDays": 99999,
   "language": "Korean",
-  "effortLevel": "xhigh",
   "theme": "dark",
-  "tui": "fullscreen",
   "verbose": true,
   "autoMemoryEnabled": true,
+
   "permissions": {
     "deny": [
       "Bash(rm -rf:*)",
@@ -36,72 +42,218 @@
     "allow": [],
     "defaultMode": "default"
   },
+
   "hooks": {
     "UserPromptSubmit": [
       {
         "matcher": "",
         "hooks": [
-          { "type": "command", "command": "~/.claude/hooks/skill-forced-eval.sh" },
-          { "type": "command", "command": "~/.claude/hooks/agent-teams-reminder.sh" },
-          { "type": "command", "command": "python3 ~/.claude/hooks/check-unpaired-surrogates.py --userpromptsubmit" }
+          {
+            "_level": "L3 — 스킬 라우터. skill-forced-eval.sh 의 후속입니다. 둘 다 켜지 마세요(중복 주입).",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/skill-router.py"],
+            "timeout": 10
+          },
+          {
+            "_level": "L3 — 병렬 작업 절차 상기",
+            "type": "command",
+            "command": "~/.claude/hooks/agent-teams-reminder.sh",
+            "timeout": 10
+          },
+          {
+            "_level": "L1 — 깨진 유니코드로 API 400 나는 것 방지",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/check-unpaired-surrogates.py", "--userpromptsubmit"],
+            "timeout": 5
+          },
+          {
+            "_level": "L2 — 컨텍스트 65%/80% 에서 '끊을지 이어갈지' 신호",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/session-boundary-advisor.py"],
+            "timeout": 10
+          },
+          {
+            "_level": "L2 — 압축 직후 1회, '무엇이 날아갔는지' 확인시킴 (PostCompact 와 한 쌍)",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/compact-reinject.py", "--userpromptsubmit"],
+            "timeout": 5
+          }
         ]
       }
     ],
+
     "PreToolUse": [
       {
         "matcher": "*",
         "hooks": [
-          { "type": "command", "command": "python3 ~/.claude/hooks/check-unpaired-surrogates.py --pretooluse" }
+          {
+            "_level": "L1",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/check-unpaired-surrogates.py", "--pretooluse"],
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "_level": "L1 ★ — 되돌릴 수 없는 명령 게이트. deny 는 승인 팝업을 꺼도 유효합니다.",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/danger-guard.py"],
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "_level": "L1 ★ — 머신 크리덴셜 파일 접근 검사",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/danger-guard.py"],
+            "timeout": 10
+          }
         ]
       },
       {
         "matcher": "AskUserQuestion",
         "hooks": [
-          { "type": "command", "command": "~/.claude/hooks/validate-askuserquestion.sh" }
+          {
+            "_level": "L3 — 되묻기 도구 호출 형식 검증",
+            "type": "command",
+            "command": "~/.claude/hooks/validate-askuserquestion.sh",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "_level": "L1 — 세션 여러 개가 같은 설정파일을 고칠 때 lost update 차단 (PostToolUse 와 한 쌍)",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/shared-config-guard.py"],
+            "timeout": 10
+          }
         ]
       }
     ],
+
+    "PostToolUse": [
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "_level": "L1 — 위 shared-config-guard 의 짝. 이게 없으면 해시 기록이 안 돼 오탐이 납니다.",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/shared-config-guard.py"],
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "_level": "L3 — 편집 즉시 문법 검사(ruff/shellcheck/biome). 도구가 없으면 조용히 통과합니다.",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/quality-gate.py"],
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+
     "PreCompact": [
       {
         "matcher": "manual",
         "hooks": [
-          { "type": "command", "command": "~/.claude/hooks/precompact-backup.sh" }
+          {
+            "_level": "L1 ★ — 압축 직전 대화 전문을 Markdown 으로 백업",
+            "type": "command",
+            "command": "~/.claude/hooks/precompact-backup.sh",
+            "timeout": 30
+          }
         ]
       },
       {
         "matcher": "auto",
         "hooks": [
-          { "type": "command", "command": "~/.claude/hooks/precompact-backup.sh" }
+          {
+            "_level": "L1 ★ — 자동 압축 때도 동일하게",
+            "type": "command",
+            "command": "~/.claude/hooks/precompact-backup.sh",
+            "timeout": 30
+          }
         ]
       }
     ],
+
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "_level": "L2 — 플래그만 남깁니다. PostCompact 는 컨텍스트를 주입할 수 없어 UserPromptSubmit 쪽이 다음 턴에 읽습니다.",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/compact-reinject.py", "--postcompact"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+
     "SessionStart": [
       {
         "matcher": "*",
         "hooks": [
-          { "type": "command", "command": "~/.claude/hooks/weekly-review-reminder.sh" }
+          {
+            "_level": "L4 — 주 1회 회고 알림",
+            "type": "command",
+            "command": "~/.claude/hooks/weekly-review-reminder.sh",
+            "timeout": 10
+          }
         ]
       }
     ],
+
     "Stop": [
       {
         "matcher": "",
         "hooks": [
-          { "type": "command", "command": "~/.claude/hooks/stop-notify.sh" }
+          {
+            "_level": "L2 — 긴 작업 끝나면 알림",
+            "type": "command",
+            "command": "~/.claude/hooks/stop-notify.sh",
+            "timeout": 15
+          },
+          {
+            "_level": "L4 — 턴 종료 시 품질 확인. 기본은 '관찰 모드'라 아무것도 차단하지 않습니다.",
+            "type": "command",
+            "command": "python3",
+            "args": ["~/.claude/hooks/session-quality-gate.py"],
+            "timeout": 60,
+            "statusMessage": "이번 턴 변경 파일 품질 확인 중"
+          }
         ]
       }
     ]
   },
+
   "statusLine": {
     "type": "command",
     "command": "~/.claude/statusline.sh",
     "padding": 0
-  },
-  "enabledPlugins": {
-    "document-skills@anthropic-agent-skills": true,
-    "example-skills@anthropic-agent-skills": true,
-    "skill-creator@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "pyright-lsp@claude-plugins-official": true
   }
 }

@@ -5,7 +5,6 @@
 #       합산 378GB 요구(128GB의 3배)→압축기 77GB·압축 3489만회 thrashing→
 #       watchdogd 92초 미체크인→강제 리부팅. (무거운 cmux 세션 다수 동시운영 +
 #       대량 서브에이전트/백그라운드 python 누적이 근본원인)
-# 상세: ~/PKM/13_Troubleshooting/python_multisession-subagent-oom-panic_260619.md
 # 등록: ~/Library/LaunchAgents/com.<본인식별자>.memory-guard.plist (60초 간격)
 #
 # 정책: 자동 kill 하지 않음(위험). "조기 알림 + 로그"만. 정리는 사람이 판단.

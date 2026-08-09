@@ -16,8 +16,8 @@ import argparse, hashlib, json, math, os, re, sqlite3, struct, subprocess, sys, 
 import urllib.request
 
 # 내 노트 폴더. NOTES_DIR 환경변수로 덮어쓸 수 있습니다.
-PKM = os.path.expanduser(os.environ.get('NOTES_DIR', '~/notes'))
-DB_DIR = os.path.join(PKM, '.search')
+NOTES = os.path.expanduser(os.environ.get('NOTES_DIR', '~/notes'))
+DB_DIR = os.path.join(NOTES, '.search')
 DB = os.path.join(DB_DIR, 'index.db')
 EMBED_MODEL = 'gemini-embedding-001'
 DIM = 768
@@ -52,7 +52,7 @@ def db():
 
 def list_docs():
     out = []
-    for root, dirs, files in os.walk(PKM):
+    for root, dirs, files in os.walk(NOTES):
         dirs[:] = [d for d in dirs if not d.startswith('.') and d != '.search']
         for f in files:
             if f.endswith('.md') or f == 'llms.txt':
@@ -62,7 +62,7 @@ def list_docs():
 
 def chunk_file(path):
     text = open(path, encoding='utf-8', errors='replace').read()
-    rel = os.path.relpath(path, PKM)
+    rel = os.path.relpath(path, NOTES)
     title = rel
     m = re.search(r'^#\s+(.+)$', text, re.M)
     if m:

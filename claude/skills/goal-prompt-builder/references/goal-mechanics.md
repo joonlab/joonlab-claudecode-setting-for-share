@@ -52,6 +52,8 @@
 - **복합 목표**는 순차 `/goal`로 분리.
 - (운영) auto mode + `/goal` = 완전 무인. CLAUDE.md에 수용 기준을 적어두면 가정 오류 감소.
 
-## 관련 PKM 노트
-- `~/PKM/12_Research/claude-code_goal-infinite-loop_260601.md` — 무한 루프 사례·해제법(`/goal clear`)
-- `~/PKM/12_Research/claude-code_dynamic-workflow-comparison_260603.md` — 골 vs 울트라 코드 등 작업 방식 스펙트럼
+## 직접 겪은 것 (요약)
+- **무한 루프**: 수용 기준이 모호하면 `/goal`이 스스로 "아직 아니다"를 반복한다. 해제는 `/goal clear`.
+  기준에 **관측 가능한 종료 조건**(파일이 생겼는지·테스트가 통과하는지)을 넣으면 재발하지 않는다.
+- **작업 방식 스펙트럼**: 한 번에 끝나는 일은 그냥 프롬프트로, 반복·수렴이 필요한 일만 `/goal`로.
+  둘 다 아닌 것(대규모 병렬)은 워크플로 쪽이 맞다.

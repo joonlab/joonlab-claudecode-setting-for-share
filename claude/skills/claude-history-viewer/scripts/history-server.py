@@ -606,7 +606,7 @@ async def download_file(request: DownloadRequest):
 async def root():
     # Arc 등 일부 브라우저가 루트 URL의 옛 페이지를 메모리 스냅샷/캐시로 복원하는 문제 방지:
     # 매 요청마다 캐시버스터 쿼리(?v=<epoch>)를 붙여 history-viewer.html로 리다이렉트한다.
-    # 어떤 호스트명(localhost / joonlab-m5-max / tailscale)으로 루트에 와도 항상 새 HTML을 받는다.
+    # 어떤 호스트명(localhost / 머신 호스트명 / VPN 주소)으로 루트에 와도 항상 새 HTML을 받는다.
     return RedirectResponse(
         url=f"/history-viewer.html?v={int(time.time())}",
         status_code=307,

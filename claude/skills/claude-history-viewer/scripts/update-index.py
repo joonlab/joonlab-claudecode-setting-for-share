@@ -389,9 +389,14 @@ def main():
 
     # ===== 0. Auto-migrate root cwd sessions =====
     # Sessions with cwd="/" end up in the "-" folder, which can't be resumed from the home directory.
-    # Automatically copy them to -Users-joon so resume works from the home directory.
+    # Automatically copy them to the *encoded home folder* so resume works from the home directory.
+    # NOTE: the encoded name depends on the actual home path (Claude Code NFC-normalizes the cwd and
+    #       replaces every non-alphanumeric char with '-'), so it must be computed at runtime —
+    #       hardcoding one user's folder silently breaks this on every other machine.
+    home_encoded = re.sub(r'[^a-zA-Z0-9]', '-',
+                          unicodedata.normalize('NFC', str(Path.home())))
     root_folder = projects_dir / '-'
-    home_folder = projects_dir / '-Users-joon'
+    home_folder = projects_dir / home_encoded
     if root_folder.is_dir():
         home_folder.mkdir(exist_ok=True)
         migrated = 0
@@ -404,7 +409,7 @@ def main():
                     shutil.copytree(src, dst)
                 migrated += 1
         if migrated:
-            log(f"Migrated {migrated} items from '-' to '-Users-joon'")
+            log(f"Migrated {migrated} items from '-' to '{home_encoded}'")
 
     # ===== 1. Scan session files =====
     log("Scanning sessions...")
@@ -424,16 +429,20 @@ def main():
             folder_name = project_folder.name
             folder_cwd = get_folder_cwd(project_folder)
 
+            home_rel = str(Path.home()).lstrip('/')          # e.g. "Users/alice"
+            home_desktop_prefix = f"{home_encoded}-Desktop-"  # e.g. "-Users-alice-Desktop-"
+            home_prefix = f"{home_encoded}-"
+
             if folder_cwd:
                 normalized = unicodedata.normalize('NFC', folder_cwd).lstrip('/')
-                project_name = normalized if normalized else "Users/joon"
+                project_name = normalized if normalized else home_rel
             else:
-                if folder_name.startswith('-Users-joon-Desktop-'):
-                    folder_part = folder_name[len('-Users-joon-Desktop-'):]
-                    project_name = f"Users/joon/Desktop/{folder_part}"
-                elif folder_name.startswith('-Users-joon-'):
-                    rest = folder_name[len('-Users-joon-'):]
-                    project_name = f"Users/joon/{rest}"
+                if folder_name.startswith(home_desktop_prefix):
+                    folder_part = folder_name[len(home_desktop_prefix):]
+                    project_name = f"{home_rel}/Desktop/{folder_part}"
+                elif folder_name.startswith(home_prefix):
+                    rest = folder_name[len(home_prefix):]
+                    project_name = f"{home_rel}/{rest}"
                 else:
                     clean_folder = folder_name[1:] if folder_name.startswith('-') else folder_name
                     project_name = clean_folder.replace('-', '/')

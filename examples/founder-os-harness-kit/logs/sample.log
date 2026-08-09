@@ -1,8 +1,0 @@
-# 표준 로그 항목: timestamp | agent | step | input_summary | output_summary | status | human_review
-2026-07-24T10:11:40 | researcher_agent | 입력 | lead=김OO(카페) | vars_ok | success | none
-2026-07-24T10:11:52 | researcher_agent | 실행 | fetch(카페 마케팅 동향) | summary_len=420 | success | none
-2026-07-24T10:12:03 | marketer_agent  | 판단 | budget=300만 (<500만) | auto | success | none
-2026-07-24T10:12:19 | marketer_agent  | 실행 | gmail(초안 저장, dry-run) | draft id=d_882 | success | none
-2026-07-24T10:12:20 | marketer_agent  | 예외 | 발송은 승인 대기 | held | pending | 대표
-2026-07-24T10:12:40 | eval            | 검증 | draft d_882 | total=4.2 verdict=pass | success | none
-2026-07-24T10:30:05 | ops_agent       | 실행 | calendar(미팅 후보 3개) | proposed | success | 대표확인대기
